@@ -1,0 +1,23 @@
+services:
+  latex:
+    image: texlive/texlive:latest
+    working_dir: /workspace
+    volumes:
+      - ./src:/workspace
+    command: >
+      sh -c "
+      latexmk -pdf -pvc -interaction=nonstopmode -outdir=. main.tex
+      "
+
+  server:
+    image: node:lts
+    working_dir: /workspace
+    volumes:
+      - ./src:/workspace
+    command: >
+      sh -c "
+      npm install -g live-server &&
+      live-server . --port=8080 --no-browser --wait=500 --watch=index.html,main.pdf
+      "
+    ports:
+      - "80:8080"
